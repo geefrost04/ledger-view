@@ -141,9 +141,10 @@ function calc(g) {
     const adds = r[3] || [];
     const p = r[1] + adds.reduce((a, b) => a + b, 0) - r[2];
     const rate = r[4] === null || r[4] === undefined ? g.rate : r[4];
-    const i = Math.round(p * rate);
+    const free = r[6] || 0;   // ยอดที่ไม่คิดดอก
+    const i = Math.round((p - free) * rate);
     principal += p; interest += i;
-    return { name: r[0], carried: r[1], repaid: r[2], adds, rate, note: r[5] || '', p, i };
+    return { name: r[0], carried: r[1], repaid: r[2], adds, rate, note: r[5] || '', p, i, free };
   });
   return { rows, principal, interest };
 }
@@ -172,8 +173,9 @@ function groupPage(g, id) {
     if (r.repaid) parts.push('<span class="minus">− ' + n(r.repaid) + '</span>');
     const simple = r.adds.length || r.repaid ? '' : ' simple';
     const tag = r.rate !== g.rate ? ' <span class="tag">ดอก ' + (r.rate * 100) + '%</span>' : '';
+    const freeTag = r.free ? ' <span class="tag">' + n(r.free) + ' ไม่คิดดอก</span>' : '';
     const note = r.note ? '<span class="notes">' + r.note.split(' · ').map(p => '<div class="note">' + esc(p) + '</div>').join('') + '</span>' : '';
-    return '<div class="row"><span class="no">' + (i + 1) + '</span><span class="name">' + esc(r.name) + tag +
+    return '<div class="row"><span class="no">' + (i + 1) + '</span><span class="name">' + esc(r.name) + tag + freeTag +
       '</span><span class="sum">' + n(r.p) + '</span><span class="amt' + simple + '">' + parts.join(' ') +
       '</span><span class="int">' + (r.i ? n(r.i) : '') + '</span>' + note + '</div>';
   }).join('');
