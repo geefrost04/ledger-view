@@ -74,7 +74,6 @@ main { max-width:880px; margin:0 auto; padding:16px; }
 .row.tx .amt { color:inherit; }
 .row .int, .row .bal { text-align:right; font-variant-numeric:tabular-nums; }
 .row .int { color:var(--red); font-size:15px; }
-.row .amtin { display:none; }
 .row .note { font-size:13px; color:var(--red); line-height:1.45; }
 .row .notes { grid-column:2 / 4; margin-top:-2px; }
 .row .tag { font-size:12px; background:#fde8c8; color:#8a4b0b; border-radius:6px; padding:0 6px; margin-left:4px; }
@@ -90,13 +89,17 @@ footer { text-align:center; color:var(--muted); font-size:13px; padding:10px 16p
 @media (max-width:560px) {
   body { font-size:16px; }
   .page { padding-left:44px; background-image:linear-gradient(90deg, transparent 30px, #f4a6a6 30px, #f4a6a6 32px, transparent 32px); }
-  .row { grid-template-columns:0 1fr 84px 56px; column-gap:8px; margin-left:-44px; padding-left:44px; }
-  .row .no { margin-left:-42px; width:24px; font-size:12px; }
-  .row .amt { display:none; } .row.tx .amt { display:block; }
-  .row .name { white-space:nowrap; overflow-x:auto; scrollbar-width:none; }
-  .row .amtin { display:inline; margin-left:8px; font-size:14px; color:#4b5563; font-variant-numeric:tabular-nums; }
-  .row .int { grid-column:4; grid-row:1; }
-  .row .notes { grid-column:2 / 5; }
+  /* มือถือ: บรรทัดบน = ชื่อ | เงินต้น, บรรทัดล่าง = ยอดยกมา+ยืมเพิ่ม | ดอก, ใต้สุด = หมายเหตุ */
+  .row { grid-template-columns:0 1fr auto; column-gap:10px; row-gap:1px; margin-left:-44px; padding-left:44px; padding-top:9px; padding-bottom:8px; }
+  .row .no { margin-left:-42px; width:24px; font-size:12px; grid-row:1; }
+  .row:not(.tx) .name { grid-column:2; grid-row:1; }
+  .row:not(.tx) .sum { grid-column:3; grid-row:1; }
+  .row:not(.tx) .amt { grid-column:2; grid-row:2; font-size:14px; }
+  .row:not(.tx) .int { grid-column:3; grid-row:2; font-size:14px; }
+  .row:not(.tx):not(.colhead) .int:not(:empty)::before { content:'ดอก '; color:var(--muted); font-size:12px; }
+  .row .amt.simple, .total .amt:empty { visibility:hidden; }
+  .colhead .amt, .colhead .int { display:none; }
+  .row .notes { grid-column:2 / 4; grid-row:3; margin-top:2px; }
   .row.tx { grid-template-columns:1fr auto 70px; }
   .row.tx .name { grid-column:1; grid-row:1; } .row.tx .date { grid-column:1 / 4; grid-row:2; font-size:12px; }
   .row.tx .amt { grid-column:2; grid-row:1; font-size:inherit; display:block; } .row.tx .bal { grid-column:3; grid-row:1; }
@@ -170,7 +173,7 @@ function groupPage(g, id) {
     const tag = r.rate !== g.rate ? ' <span class="tag">ดอก ' + (r.rate * 100) + '%</span>' : '';
     const note = r.note ? '<span class="notes">' + r.note.split(' · ').map(p => '<div class="note">' + esc(p) + '</div>').join('') + '</span>' : '';
     return '<div class="row"><span class="no">' + (i + 1) + '</span><span class="name">' + esc(r.name) + tag +
-      (simple ? '' : '<span class="amtin">' + parts.join(' ') + '</span>') + '</span><span class="sum">' + n(r.p) + '</span><span class="amt' + simple + '">' + parts.join(' ') +
+      '</span><span class="sum">' + n(r.p) + '</span><span class="amt' + simple + '">' + parts.join(' ') +
       '</span><span class="int">' + (r.i ? n(r.i) : '') + '</span>' + note + '</div>';
   }).join('');
   const rate = g.rate ? 'ดอก ' + (g.rate * 100) + '% ต่อ' + esc(g.per) : 'ยังไม่ใส่ดอก';
