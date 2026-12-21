@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>บัญชีเงินแม่หนึ่ง</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&family=Itim&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#1d2a6b; --red:#c62828; --line:#c9d7ee; --paper:#fffef8; --muted:#6b7280; }
+* { box-sizing:border-box; }
+[hidden] { display:none!important; }
+body { margin:0; background:#ece7dc; font-family:Sarabun, system-ui, sans-serif; color:#1f2937; font-size:17px; }
+header { max-width:880px; margin:0 auto; padding:28px 16px 8px; }
+header h1 { font-family:Itim, Sarabun, sans-serif; font-weight:400; color:var(--red); font-size:34px; margin:0; }
+header .sub, .vhead .sub { color:var(--muted); font-size:15px; }
+nav { position:sticky; top:0; z-index:5; background:#ece7dcee; backdrop-filter:blur(4px); border-bottom:1px solid #d8d1c2; }
+nav .in { max-width:880px; margin:0 auto; padding:8px 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+nav select { font:inherit; font-size:16px; font-weight:600; color:var(--ink); background:#fff; border:2px solid var(--ink);
+  border-radius:10px; padding:5px 8px; }
+nav .tabs { display:flex; gap:6px; flex-wrap:wrap; }
+nav button, .rounds button { font:inherit; font-size:15px; color:var(--ink); background:#fff; border:2px solid var(--ink); border-radius:10px;
+  padding:5px 12px; cursor:pointer; }
+nav button.on, .rounds button.on { background:var(--ink); color:#fff; font-weight:600; }
+nav .chips { display:flex; gap:6px; overflow-x:auto; flex-basis:100%; }
+nav a { white-space:nowrap; text-decoration:none; color:var(--ink); background:#fff; border:1px solid #d8d1c2; border-radius:999px; padding:4px 12px; font-size:14px; }
+main { max-width:880px; margin:0 auto; padding:16px; }
+.vhead { margin:4px 0 12px; }
+.strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:18px; }
+.strip .m { background:#fff; border-radius:10px; padding:8px 12px; border-left:5px solid var(--ink); }
+.strip .m.mom { border-color:#7c5cc4; } .strip .m.chai { border-color:#0f8a6a; } .strip .m.pen { border-color:#d0642a; }
+.strip .m span { display:block; font-size:14px; color:var(--muted); }
+.strip .m b { font-size:22px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
+.rounds { display:flex; gap:6px; margin-bottom:12px; }
+.grand .v.red { color:var(--red); }
+.vhead h2 { font-family:Itim, sans-serif; font-weight:400; font-size:26px; margin:0; color:var(--ink); }
+.summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-bottom:10px; }
+.holder { background:#fff; border-radius:12px; padding:16px; border-top:6px solid; box-shadow:0 1px 2px #0001; }
+.holder.mom { border-color:#7c5cc4; } .holder.chai { border-color:#0f8a6a; } .holder.pen { border-color:#d0642a; }
+.holder .who { font-family:Itim, sans-serif; font-size:22px; }
+.holder .big { font-size:32px; font-weight:600; color:var(--ink); }
+.holder .small { color:var(--muted); font-size:13px; margin-top:-4px; }
+.holder ul { list-style:none; padding:0; margin:10px 0 0; font-size:15px; }
+.holder li { display:flex; justify-content:space-between; gap:10px; padding:3px 0; border-bottom:1px dashed #e5e7eb; }
+.holder a { color:inherit; text-decoration:none; }
+.holder .acc { margin-top:10px; background:#f6f7fb; border-radius:8px; padding:8px 10px; display:flex; justify-content:space-between; font-size:15px; }
+.grand { background:#fff; border-radius:12px; padding:12px 16px; display:flex; flex-wrap:wrap; gap:36px; align-items:center; margin-bottom:18px; }
+.grand .t { font-size:15px; color:var(--muted); } .grand .v { font-size:28px; font-weight:600; color:var(--ink); }
+.grand table { border-collapse:collapse; font-size:14px; } .grand td { padding:2px 8px; } .num { text-align:right; color:var(--red); }
+.page { background:var(--paper); margin:22px 0; border-radius:4px 12px 12px 4px; box-shadow:0 2px 6px #0002;
+  padding:18px 18px 22px 64px; position:relative; scroll-margin-top:104px; overflow:hidden;
+  background-image:linear-gradient(90deg, transparent 46px, #f4a6a6 46px, #f4a6a6 48px, transparent 48px); }
+.page .head { padding-bottom:10px; }
+.page h2 { font-family:Itim, sans-serif; font-weight:400; color:var(--red); margin:0; font-size:26px; }
+.page h3 { font-family:Itim, sans-serif; font-weight:400; color:var(--red); margin:20px 0 6px; font-size:22px; }
+.meta { color:var(--muted); font-size:14px; }
+.row { display:grid; grid-template-columns:0 minmax(120px,1.2fr) 100px 1.5fr 76px; column-gap:14px; align-items:baseline;
+  padding:7px 0 6px; margin-left:-64px; padding-left:64px; margin-right:-18px; padding-right:18px;
+  border-bottom:1px solid var(--line); color:var(--ink); }
+.row.tx { grid-template-columns:90px 1.6fr 1fr 90px; }
+.row .no { color:var(--muted); font-size:13px; margin-left:-58px; width:32px; text-align:right; }
+.row .date { font-size:14px; color:var(--muted); }
+.row .sum { text-align:right; font-weight:600; font-size:19px; font-variant-numeric:tabular-nums; }
+.row .amt { font-variant-numeric:tabular-nums; color:#4b5563; }
+.row.tx .amt { color:inherit; }
+.row .int, .row .bal { text-align:right; font-variant-numeric:tabular-nums; }
+.row .int { color:var(--red); font-size:15px; }
+.row .note { font-size:13px; color:var(--red); line-height:1.45; }
+.row .notes { grid-column:2 / 4; margin-top:-2px; }
+.row .tag { font-size:12px; background:#fde8c8; color:#8a4b0b; border-radius:6px; padding:0 6px; margin-left:4px; }
+.colhead, .colhead .sum, .colhead .amt, .colhead .int { color:var(--muted)!important; font-size:13px!important; font-weight:400!important; }
+.total { border-top:2px solid var(--ink); border-bottom:none; font-size:18px; font-weight:600; }
+.total .sum { font-size:21px; }
+.plus { color:#0f6e3f; } .minus { color:var(--red); }
+.bkwrap { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
+.bk { background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:8px 10px; font-size:15px; }
+.bkh { display:flex; justify-content:space-between; font-weight:600; border-bottom:1px solid #e5e7eb; padding-bottom:4px; }
+.bk ul { list-style:none; padding:0; margin:4px 0 0; } .bk li { display:flex; justify-content:space-between; }
+footer { text-align:center; color:var(--muted); font-size:13px; padding:10px 16px 40px; }
+@media (max-width:560px) {
+  body { font-size:16px; }
+  .page { padding-left:44px; background-image:linear-gradient(90deg, transparent 30px, #f4a6a6 30px, #f4a6a6 32px, transparent 32px); }
+  .row { grid-template-columns:0 1fr 84px 56px; column-gap:8px; margin-left:-44px; padding-left:44px; }
+  .row .no { margin-left:-42px; width:24px; font-size:12px; }
+  .row .amt { grid-column:2 / 5; font-size:14px; } .row .amt.simple, .colhead .amt, .total .amt { display:none; }
+  .row .int { grid-column:4; grid-row:1; }
+  .row .notes { grid-column:2 / 5; }
+  .row.tx { grid-template-columns:1fr auto 70px; }
+  .row.tx .name { grid-column:1; grid-row:1; } .row.tx .date { grid-column:1 / 4; grid-row:2; font-size:12px; }
+  .row.tx .amt { grid-column:2; grid-row:1; font-size:inherit; display:block; } .row.tx .bal { grid-column:3; grid-row:1; }
+  .colhead.tx .date { display:none; }
+}
+@media print { nav { display:none; } body { background:#fff; } .page { box-shadow:none; break-inside:avoid; } }
+.chips a { cursor:pointer; }
+.live { display:inline-block; font-size:12px; background:#dcf5e6; color:#0f6e3f; border-radius:6px; padding:0 8px; margin-left:6px; }
+.closed { display:inline-block; font-size:12px; background:#e5e7eb; color:#4b5563; border-radius:6px; padding:0 8px; margin-left:6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>บัญชีเงินแม่หนึ่ง</h1>
+  <div class="sub">ดูอย่างเดียว · รายเดือนเก็บวันสุดท้ายของเดือน · รายวันเก็บวันที่ 10 และ 25</div>
+</header>
+<nav><div class="in">
+  <select id="month" aria-label="เลือกเดือนที่จะดู"></select>
+  <span class="tabs" id="tabs"></span>
+  <span class="chips" id="chips"></span>
+</div></nav>
+<main id="top"></main>
+<footer>ข้อมูลจาก Google Sheets เมื่อ <span id="stamp"></span></footer>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzYfVg_YuDpgq_1pB0QzQ8fxcmfw_m9rSSK1ElDpz8fKwhnnAti5IQHt2AVCZDPtymV/exec?json=1';
+function start(DATA) {
+
+const HOLDERS = ['แม่หนึ่ง', 'น้าชาย', 'น้าเพ็ญ'];
+const HCLS = { 'แม่หนึ่ง': 'mom', 'น้าชาย': 'chai', 'น้าเพ็ญ': 'pen' };
+const TH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const n = x => Math.round(x).toLocaleString('en-US');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function calc(g) {
+  let principal = 0, interest = 0;
+  const rows = g.rows.map(r => {
+    const adds = r[3] || [];
+    const p = r[1] + adds.reduce((a, b) => a + b, 0) - r[2];
+    const rate = r[4] === null || r[4] === undefined ? g.rate : r[4];
+    const i = Math.round(p * rate);
+    principal += p; interest += i;
+    return { name: r[0], carried: r[1], repaid: r[2], adds, rate, note: r[5] || '', p, i };
+  });
+  return { rows, principal, interest };
+}
+
+const months = {};
+DATA.periods.forEach(p => {
+  const ym = p.id.slice(0, 7);
+  const m = months[ym] || (months[ym] = { ym, monthly: null, daily: {}, lotto: [] });
+  if (p.kind === 'monthly') m.monthly = p; else m.daily[p.id.slice(8) === '10' ? 1 : 2] = p;
+});
+(DATA.lotto || []).forEach(d => {
+  const m = months[d.ym] || (months[d.ym] = { ym: d.ym, monthly: null, daily: {}, lotto: [] });
+  m.lotto.push(d);
+});
+const keys = Object.keys(months).sort().reverse();
+const state = { m: keys[0], g: 'mo', slot: 1 };
+
+function mName(ym) { const a = ym.split('-'); return TH[Number(a[1]) - 1] + ' ' + a[0]; }
+function latestDaily(m) { return m.daily[2] || m.daily[1] || null; }
+function badge(p) { return p.live ? '<span class="live">ข้อมูลล่าสุด</span>' : '<span class="closed">ปิดงวดแล้ว</span>'; }
+
+function groupPage(g, id) {
+  const c = calc(g);
+  const body = c.rows.map((r, i) => {
+    const parts = [n(r.carried)].concat(r.adds.map(a => '+ ' + n(a)));
+    if (r.repaid) parts.push('<span class="minus">− ' + n(r.repaid) + '</span>');
+    const simple = r.adds.length || r.repaid ? '' : ' simple';
+    const tag = r.rate !== g.rate ? ' <span class="tag">ดอก ' + (r.rate * 100) + '%</span>' : '';
+    const note = r.note ? '<span class="notes">' + r.note.split(' · ').map(p => '<div class="note">' + esc(p) + '</div>').join('') + '</span>' : '';
+    return '<div class="row"><span class="no">' + (i + 1) + '</span><span class="name">' + esc(r.name) + tag +
+      '</span><span class="sum">' + n(r.p) + '</span><span class="amt' + simple + '">' + parts.join(' ') +
+      '</span><span class="int">' + (r.i ? n(r.i) : '') + '</span>' + note + '</div>';
+  }).join('');
+  const rate = g.rate ? 'ดอก ' + (g.rate * 100) + '% ต่อ' + esc(g.per) : 'ยังไม่ใส่ดอก';
+  return '<section class="page" id="' + id + '"><div class="head"><h2>' + esc(g.name) + '</h2><div class="meta">เงินอยู่กับ' +
+    esc(g.holder) + ' · ' + rate + '</div></div>' +
+    '<div class="row colhead"><span class="no">#</span><span class="name">ชื่อ</span><span class="sum">รวมเงินต้น</span>' +
+    '<span class="amt">ยอดยกมา + ยืมเพิ่ม − คืนต้น</span><span class="int">ดอก</span></div>' + body +
+    '<div class="row total"><span class="no"></span><span class="name">รวม ' + c.rows.length + ' คน</span><span class="sum">' +
+    n(c.principal) + '</span><span class="amt"></span><span class="int">' + (c.interest ? n(c.interest) : '') + '</span></div></section>';
+}
+
+function accountPage(a, id) {
+  let bal = 0;
+  const body = a.tx.map(t => {
+    bal += t[2] - t[3];
+    const amt = t[2] ? '<span class="plus">+ ' + n(t[2]) + '</span>' : '<span class="minus">− ' + n(t[3]) + '</span>';
+    return '<div class="row tx"><span class="date">' + esc(t[0]) + '</span><span class="name">' + esc(t[1]) +
+      '</span><span class="amt">' + amt + '</span><span class="bal">' + n(bal) + '</span></div>';
+  }).join('');
+  let bk = '';
+  if (a.backup && a.backup.length) {
+    const by = {}; const order = [];
+    a.backup.forEach(b => { if (!by[b[0]]) { by[b[0]] = []; order.push(b[0]); } by[b[0]].push(b); });
+    bk = '<h3>Backup</h3><div class="bkwrap">' + order.map(k => {
+      const items = by[k];
+      const label = /^\d+$/.test(k) ? 'กลุ่มที่ ' + k : k;
+      return '<div class="bk"><div class="bkh">' + esc(label) + '<b>' + n(items.reduce((s, b) => s + b[2], 0)) + '</b></div><ul>' +
+        items.map(b => '<li>' + esc(b[1]) + '<span>' + n(b[2]) + '</span></li>').join('') + '</ul></div>';
+    }).join('') + '</div>';
+  }
+  return '<section class="page" id="' + id + '"><div class="head"><h2>' + esc(a.name) + '</h2><div class="meta">รายการทั้งเดือน · ดูแลโดย' +
+    esc(a.holder) + '</div></div><div class="row colhead tx"><span class="date">วันที่</span><span class="name">รายการ</span>' +
+    '<span class="amt">เข้า / ออก</span><span class="bal">คงเหลือ</span></div>' + body +
+    '<div class="row total tx"><span class="date"></span><span class="name">คงเหลือ</span><span class="amt"></span><span class="bal"><b>' +
+    n(bal) + '</b></span></div>' + bk + '</section>';
+}
+
+function lottoPage(d, id) {
+  let sum = 0, cnt = 0;
+  const body = d.rows.map((r, i) => {
+    sum += r[2]; cnt += r[3];
+    const note = r[4] ? '<span class="notes"><div class="note">' + esc(r[4]) + '</div></span>' : '';
+    return '<div class="row"><span class="no">' + (i + 1) + '</span><span class="name">' + esc(r[1]) +
+      '</span><span class="sum">' + n(r[2]) + '</span><span class="amt">' + n(r[3]) + ' เลข</span><span class="int"></span>' + note + '</div>';
+  }).join('');
+  return '<section class="page" id="' + id + '"><div class="head"><h2>' + esc(d.title) + '</h2><div class="meta">คนซื้อหวยที่ไม่มีชื่อยืมเงิน</div></div>' +
+    '<div class="row colhead"><span class="no">#</span><span class="name">ชื่อ</span><span class="sum">ยอดซื้อ</span>' +
+    '<span class="amt">จำนวนเลข</span><span class="int"></span></div>' + body +
+    '<div class="row total"><span class="no"></span><span class="name">รวม ' + d.rows.length + ' คน</span><span class="sum">' + n(sum) +
+    '</span><span class="amt">' + n(cnt) + ' เลข</span><span class="int"></span></div></section>';
+}
+
+function lottoGrand(list) {
+  let none = 0, inL = 0, tot = 0, nPeople = 0, inPeople = 0;
+  list.forEach(d => {
+    const s = d.rows.reduce((a, r) => a + r[2], 0);
+    none += s; nPeople += d.rows.length;
+    inL += d.inLoans || 0; inPeople += d.inLoansPeople || 0;
+    tot += d.total || (s + (d.inLoans || 0));
+  });
+  return '<div class="grand"><div><div class="t">ไม่มีชื่อยืมเงิน ' + nPeople + ' คน</div><div class="v">' + n(none) + '</div></div>' +
+    '<div><div class="t">คนที่ยืมเงิน ' + inPeople + ' คน (ดูตัวแดงในตาราง)</div><div class="v">' + n(inL) + '</div></div>' +
+    '<div><div class="t">รวมทั้งงวด</div><div class="v red">' + n(tot) + '</div></div></div>';
+}
+
+function grand(groups) {
+  let p = 0, i = 0;
+  groups.forEach(g => { const c = calc(g); p += c.principal; i += c.interest; });
+  return '<div class="grand"><div><div class="t">รวมเงินต้น</div><div class="v">' + n(p) + '</div></div><div><div class="t">ดอกที่ต้องเก็บ</div><div class="v red">' + n(i) + '</div></div></div>';
+}
+
+function render() {
+  const m = months[state.m];
+  const mo = Number(state.m.split('-')[1]) - 1;
+  const ld = latestDaily(m);
+  const tabs = [['mo', 'รายเดือน'], ['day', 'รายวัน'], ['acc', 'เงินในบัญชี']];
+  if (m.lotto.length) tabs.push(['lot', 'หวย']);
+  document.getElementById('tabs').innerHTML = tabs.map(t =>
+    '<button type="button" data-g="' + t[0] + '"' + (state.g === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>').join('');
+
+  const by = {}; let all = 0;
+  (m.monthly ? m.monthly.groups : []).concat(ld ? ld.groups : []).forEach(g => {
+    const p = calc(g).principal; by[g.holder] = (by[g.holder] || 0) + p; all += p;
+  });
+  let html = '<div class="strip"><div class="m all"><span>เงินต้นทั้งหมด</span><b>' + n(all) + '</b></div>' +
+    HOLDERS.filter(h => h in by).map(h => '<div class="m ' + HCLS[h] + '"><span>' + esc(h) + '</span><b>' + n(by[h]) + '</b></div>').join('') + '</div>';
+  let chips = [];
+  const empty = t => '<div class="grand"><div class="t">' + t + '</div></div>';
+
+  if (state.g === 'mo') {
+    const p = m.monthly;
+    html += '<div class="vhead"><h2>รายเดือน' + (p ? badge(p) : '') + '</h2><div class="sub">' + mName(state.m) + ' · เก็บวันสุดท้ายของเดือน</div></div>';
+    if (p) { html += grand(p.groups); p.groups.forEach((g, i) => { html += groupPage(g, 's' + i); chips.push(['s' + i, g.name]); }); }
+    else html += empty('ยังไม่มีข้อมูลรายเดือนของเดือนนี้');
+  } else if (state.g === 'day') {
+    const p = m.daily[state.slot];
+    const rounds = '<div class="rounds">' + [1, 2].map(k => '<button type="button" data-slot="' + k + '"' +
+      (state.slot === k ? ' class="on"' : '') + '>' + k + '/' + TS[mo] + '</button>').join('') + '</div>';
+    html += '<div class="vhead"><h2>รายวัน งวดที่ ' + state.slot + ' เดือน' + mName(state.m) + (p ? badge(p) : '') + '</h2><div class="sub">เก็บวันที่ ' +
+      (state.slot === 1 ? 10 : 25) + (p && p.note ? ' · ' + esc(p.note) : '') + '</div></div>' + rounds;
+    if (p) { html += grand(p.groups); p.groups.forEach((g, i) => { html += groupPage(g, 's' + i); chips.push(['s' + i, g.name]); }); }
+    else html += empty('ยังไม่มีข้อมูลของงวดนี้');
+  } else if (state.g === 'lot') {
+    html += '<div class="vhead"><h2>หวย</h2><div class="sub">' + mName(state.m) + ' · ยอดหวยไม่รวมในเงินต้น</div></div>';
+    html += lottoGrand(m.lotto);
+    m.lotto.forEach((d, i) => { html += lottoPage(d, 's' + i); chips.push(['s' + i, d.title]); });
+  } else {
+    html += '<div class="vhead"><h2>เงินในบัญชี' + (ld ? badge(ld) : '') + '</h2><div class="sub">' + mName(state.m) + '</div></div>';
+    if (ld && ld.accounts.length) ld.accounts.forEach((a, i) => { html += accountPage(a, 's' + i); chips.push(['s' + i, a.name]); });
+    else html += empty('ยังไม่มีข้อมูลบัญชีของเดือนนี้');
+  }
+  document.getElementById('top').innerHTML = html;
+  document.getElementById('chips').innerHTML = '<a data-t="top">↑ บนสุด</a>' + chips.map(c => '<a data-t="' + c[0] + '">' + esc(c[1]) + '</a>').join('');
+}
+
+const sel = document.getElementById('month');
+sel.innerHTML = keys.map(k => '<option value="' + k + '">' + mName(k) + '</option>').join('');
+function pickMonth(k) {
+  state.m = k;
+  const m = months[k];
+  state.slot = m.daily[2] ? 2 : 1;
+  if (state.g === 'lot' && !m.lotto.length) state.g = 'mo';
+  if (state.g === 'mo' && !m.monthly) state.g = 'day';
+  render();
+}
+sel.addEventListener('change', () => pickMonth(sel.value));
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-g],[data-slot],[data-t]');
+  if (!b) return;
+  if (b.dataset.t) { document.getElementById(b.dataset.t).scrollIntoView({ behavior: 'smooth' }); return; }
+  if (b.dataset.g) state.g = b.dataset.g;
+  if (b.dataset.slot) state.slot = Number(b.dataset.slot);
+  render();
+  window.scrollTo(0, 0);
+});
+document.getElementById('stamp').textContent = DATA.stamp;
+pickMonth(keys[0]);
+}
+document.getElementById('top').innerHTML = '<p style="padding:24px;text-align:center">กำลังโหลดข้อมูล…</p>';
+fetch(API + '&t=' + Date.now(), { credentials: 'omit', cache: 'no-store' })
+  .then(r => r.json()).then(start)
+  .catch(() => { document.getElementById('top').innerHTML = '<p style="padding:24px;text-align:center">โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชอีกครั้ง</p>'; });
+</script>
+</body>
+</html>
