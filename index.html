@@ -28,6 +28,9 @@ nav .in { max-width:880px; margin:0 auto; padding:8px 16px; display:flex; flex-w
 nav select { font:inherit; font-size:16px; font-weight:600; color:var(--ink); background:#fff; border:2px solid var(--ink);
   border-radius:10px; padding:5px 8px; }
 nav .tabs { display:flex; gap:6px; flex-wrap:wrap; }
+nav #q { font:inherit; font-size:16px; padding:6px 12px; border:2px solid var(--ink); border-radius:10px; background:#fff; min-width:0; flex:1 1 160px; max-width:260px; }
+.row .sub .wait { color:#a16207; font-weight:600; white-space:nowrap; }
+.row .ok-mark { color:#0f6e3f; font-weight:700; margin-left:4px; }
 nav button, .rounds button { font:inherit; font-size:15px; color:var(--ink); background:#fff; border:2px solid var(--ink); border-radius:10px;
   padding:5px 12px; cursor:pointer; }
 nav button.on, .rounds button.on { background:var(--ink); color:#fff; font-weight:600; }
@@ -74,6 +77,8 @@ main { max-width:880px; margin:0 auto; padding:16px; }
 .row.tx .amt { color:inherit; }
 .row .int, .row .bal { text-align:right; font-variant-numeric:tabular-nums; }
 .row .int { color:var(--red); font-size:15px; }
+.row .int.done { color:#0f6e3f; font-weight:700; white-space:nowrap; }
+.row .int.wait { color:#a16207; font-weight:700; white-space:nowrap; }
 .row .note { font-size:13px; color:var(--red); line-height:1.45; }
 .row .notes { grid-column:2 / 4; margin-top:-2px; }
 .row .sub { grid-column:2 / -1; display:flex; justify-content:space-between; gap:10px; font-size:14px; color:#6b7280; }
@@ -109,7 +114,7 @@ footer { text-align:center; color:var(--muted); font-size:13px; padding:10px 16p
   .row:not(.tx) .sum { grid-column:3; grid-row:1; }
   .row:not(.tx) .amt { grid-column:2; grid-row:2; font-size:14px; }
   .row:not(.tx) .int { grid-column:3; grid-row:2; font-size:14px; }
-  .row:not(.tx):not(.colhead) .int:not(:empty)::before { content:'ดอก '; color:var(--muted); font-size:12px; }
+  .row:not(.tx):not(.colhead) .int:not(:empty):not(.done):not(.wait)::before { content:'ดอก '; color:var(--muted); font-size:12px; }
   .row .amt.simple, .total .amt:empty { visibility:hidden; }
   .colhead .amt, .colhead .int { display:none; }
   .row .notes { grid-column:2 / 4; grid-row:4; margin-top:2px; }
@@ -136,6 +141,7 @@ footer { text-align:center; color:var(--muted); font-size:13px; padding:10px 16p
 <nav><div class="in">
   <select id="month" aria-label="เลือกเดือนที่จะดู"></select>
   <span class="tabs" id="tabs"></span>
+  <input id="q" type="search" placeholder="🔍 ค้นหาชื่อ" aria-label="ค้นหาชื่อ" autocomplete="off">
   <span class="chips" id="chips"></span>
 </div></nav>
 <main id="top"></main>
@@ -162,7 +168,7 @@ function calc(g) {
     principal += p; interest += i;
     const pay = r[7] || [0, 0, 0, 0, 0, ''];
     return { name: r[0], carried: r[1], repaid: r[2], adds, rate, note: r[5] || '', p, i, free,
-      kd: pay[0], lot: pay[1], pInt: pay[2], pKd: pay[3], pLot: pay[4], date: pay[5] };
+      kd: pay[0], lot: pay[1], pInt: pay[2], pKd: pay[3], pLot: pay[4], date: pay[5], ok: !!pay[6] };
   });
   return { rows, principal, interest };
 }
@@ -200,7 +206,11 @@ function groupPage(g, id) {
     const sub = dueBits.length || r.date ? '<span class="sub"><span class="due">' + dueBits.join(' · ') + '</span>' +
       (r.date ? '<span class="paid">ยอดกด ' + n(paid) + '</span>' : '') + '</span>' : '';
     let det = '';
-    if (r.date) {
+    if (!r.date && (r.i || r.kd || r.lot)) {
+      const l2 = (lab, v) => v ? '<tr><td>' + lab + '</td><td>' + n(v) + '</td></tr>' : '';
+      det = '<table class="det due"><tr class="h"><td>ยังไม่จ่าย</td><td>ต้องจ่าย</td></tr>' + l2('ดอก', r.i) + l2('ค้างดอก', r.kd) + l2('เลข', r.lot) +
+        '<tr class="t"><td>รวม</td><td>' + n(r.i + r.kd + r.lot) + '</td></tr></table>';
+    } else if (r.date) {
       const line = (lab, due, got, left) => '<tr><td>' + lab + '</td><td>' + (due === '' ? '' : n(due)) + '</td><td class="ok">' +
         n(got) + '</td><td>' + left + '</td></tr>';
       const leftCell = x => x > 0 ? '<span class="left">' + n(x) + '</span>' : '<span class="ok">0</span>';
@@ -209,18 +219,18 @@ function groupPage(g, id) {
       if (r.kd || r.pKd) { rows += line('ค้างดอก', r.kd, r.pKd, leftCell(r.kd - r.pKd)); due += r.kd; left += Math.max(0, r.kd - r.pKd); }
       if (r.lot || r.pLot) { rows += line('เลข', r.lot, r.pLot, leftCell(r.lot - r.pLot)); due += r.lot; left += Math.max(0, r.lot - r.pLot); }
       if (r.repaid) rows += line('คืนต้น', '', r.repaid, '<span class="mut">ต้นเหลือ ' + n(r.p) + '</span>');
-      det = '<table class="det"><tr class="h"><td>' + esc(r.date) + '</td><td>ต้องจ่าย</td><td>จ่ายจริง</td><td>เหลือ</td></tr>' + rows +
+      det = '<table class="det"><tr class="h"><td>' + esc(r.date) + (r.ok ? ' ✓' : ' (รอยืนยัน)') + '</td><td>ต้องจ่าย</td><td>จ่ายจริง</td><td>เหลือ</td></tr>' + rows +
         '<tr class="t"><td>รวม</td><td>' + n(due) + '</td><td class="ok">' + n(paid) + '</td><td>' + leftCell(left) + '</td></tr></table>';
     }
-    return '<div class="row' + (det ? ' can' : '') + '"' + (det ? ' data-open="1"' : '') + '><span class="no">' + (i + 1) + '</span><span class="name">' + esc(r.name) + tag + freeTag +
+    return '<div class="row' + (det ? ' can' : '') + '"' + (det ? ' data-open="1"' : '') + '><span class="no">' + (i + 1) + '</span><span class="name">' + esc(r.name) + (r.ok ? '<span class="ok-mark">✓</span>' : '') + tag + freeTag +
       '</span><span class="sum">' + n(r.p) + '</span><span class="amt' + simple + '">' + parts.join(' ') +
-      '</span><span class="int">' + (r.i ? n(r.i) : '') + '</span>' + sub + note + det + '</div>';
+      '</span><span class="int' + (r.ok ? ' done' : (r.date ? ' wait' : '')) + '">' + (r.ok ? '✓ จ่ายแล้ว' : (r.date ? 'รอยืนยัน' : '')) + '</span>' + sub + note + det + '</div>';
   }).join('');
   const rate = g.rate ? 'ดอก ' + (g.rate * 100) + '% ต่อ' + esc(g.per) : 'ยังไม่ใส่ดอก';
   return '<section class="page" id="' + id + '"><div class="head"><h2>' + esc(g.name) + '</h2><div class="meta">เงินอยู่กับ' +
     esc(g.holder) + ' · ' + rate + '</div></div>' +
     '<div class="row colhead"><span class="no">#</span><span class="name">ชื่อ</span><span class="sum">รวมเงินต้น</span>' +
-    '<span class="amt">ยอดยกมา + ยืมเพิ่ม − คืนต้น</span><span class="int">ดอก</span></div>' + body +
+    '<span class="amt">ยอดยกมา + ยืมเพิ่ม − คืนต้น</span><span class="int">สถานะ</span></div>' + body +
     '<div class="row total"><span class="no"></span><span class="name">รวม ' + c.rows.length + ' คน</span><span class="sum">' +
     n(c.principal) + '</span><span class="amt"></span><span class="int">' + (c.interest ? n(c.interest) : '') + '</span></div></section>';
 }
@@ -303,7 +313,19 @@ function render() {
   let chips = [];
   const empty = t => '<div class="grand"><div class="t">' + t + '</div></div>';
 
-  if (state.g === 'mo') {
+  const q = (state.q || '').trim();
+  if (q) {
+    const srcs = (m.monthly ? m.monthly.groups : []).concat(ld ? ld.groups : []);
+    let hits = 0;
+    html += '<div class="vhead"><h2>ค้นหา “' + esc(q) + '”</h2><div class="sub">' + mName(state.m) + ' · รายเดือน + รายวันงวดล่าสุด</div></div>';
+    srcs.forEach((g, i) => {
+      const rows = g.rows.filter(r => String(r[0]).indexOf(q) >= 0);
+      if (!rows.length) return;
+      hits += rows.length;
+      html += groupPage(Object.assign({}, g, { rows }), 's' + i); chips.push(['s' + i, g.name]);
+    });
+    if (!hits) html += empty('ไม่พบชื่อ “' + esc(q) + '”');
+  } else if (state.g === 'mo') {
     const p = m.monthly;
     html += '<div class="vhead"><h2>รายเดือน' + (p ? badge(p) : '') + '</h2><div class="sub">' + mName(state.m) + ' · เก็บวันสุดท้ายของเดือน</div></div>';
     if (p) { html += grand(p.groups); p.groups.forEach((g, i) => { html += groupPage(g, 's' + i); chips.push(['s' + i, g.name]); }); }
@@ -340,13 +362,14 @@ function pickMonth(k) {
   render();
 }
 sel.addEventListener('change', () => pickMonth(sel.value));
+document.getElementById('q').addEventListener('input', ev => { state.q = ev.target.value; render(); });
 document.addEventListener('click', ev => {
   const o = ev.target.closest('[data-open]');
   if (o) { o.classList.toggle('open'); return; }
   const b = ev.target.closest('[data-g],[data-slot],[data-t]');
   if (!b) return;
   if (b.dataset.t) { document.getElementById(b.dataset.t).scrollIntoView({ behavior: 'smooth' }); return; }
-  if (b.dataset.g) state.g = b.dataset.g;
+  if (b.dataset.g) { state.g = b.dataset.g; state.q = ''; document.getElementById('q').value = ''; }
   if (b.dataset.slot) state.slot = Number(b.dataset.slot);
   render();
   window.scrollTo(0, 0);
