@@ -375,7 +375,11 @@ document.addEventListener('click', ev => {
   window.scrollTo(0, 0);
 });
 document.getElementById('stamp').textContent = DATA.stamp;
-pickMonth(keys[0]);
+// เปิดหน้าแรกที่เดือนปัจจุบันตามปฏิทิน (ถ้ามีข้อมูล) ไม่กระโดดไปเดือนถัดไปก่อนถึงเดือนนั้น
+const nowD = new Date(), nowYm = (nowD.getFullYear() + 543) + '-' + String(nowD.getMonth() + 1).padStart(2, '0');
+const startYm = months[nowYm] ? nowYm : keys[0];
+sel.value = startYm;
+pickMonth(startYm);
 }
 document.getElementById('top').innerHTML = '<p style="padding:24px;text-align:center">กำลังโหลดข้อมูล…</p>';
 fetch(API + '&t=' + Date.now(), { credentials: 'omit', cache: 'no-store' })
