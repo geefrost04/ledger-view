@@ -99,6 +99,7 @@ main { max-width:880px; margin:0 auto; padding:16px; }
 .total { border-top:2px solid var(--ink); border-bottom:none; font-size:18px; font-weight:600; }
 .total .sum { font-size:21px; }
 .plus { color:#0f6e3f; } .minus { color:var(--red); }
+.row.tx .det { grid-column:1 / -1; }
 .bkwrap { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
 .bk { background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:8px 10px; font-size:15px; }
 .bkh { display:flex; justify-content:space-between; font-weight:600; border-bottom:1px solid #e5e7eb; padding-bottom:4px; }
@@ -237,17 +238,26 @@ function groupPage(g, id) {
 
 function accountPage(a, id) {
   let bal = 0;
+  const by = {}; const order = []; const used = {};
+  (a.backup || []).forEach(b => { if (!by[b[0]]) { by[b[0]] = []; order.push(b[0]); } by[b[0]].push(b); });
   const body = a.tx.map(t => {
     bal += t[2] - t[3];
     const amt = t[2] ? '<span class="plus">+ ' + n(t[2]) + '</span>' : '<span class="minus">− ' + n(t[3]) + '</span>';
-    return '<div class="row tx"><span class="date">' + esc(t[0]) + '</span><span class="name">' + esc(t[1]) +
-      '</span><span class="amt">' + amt + '</span><span class="bal">' + n(bal) + '</span></div>';
+    const items = by[t[1]];
+    let det = '';
+    if (items) {
+      used[t[1]] = 1;
+      det = '<table class="det"><tr class="h"><td>ชื่อ</td><td>ยอด</td></tr>' +
+        items.map(b => '<tr><td>' + esc(b[1]) + '</td><td>' + n(b[2]) + '</td></tr>').join('') +
+        '<tr class="t"><td>รวม ' + items.length + ' คน</td><td>' + n(items.reduce((s, b) => s + b[2], 0)) + '</td></tr></table>';
+    }
+    return '<div class="row tx' + (det ? ' can" data-open="1' : '') + '"><span class="date">' + esc(t[0]) + '</span><span class="name">' + esc(t[1]) +
+      '</span><span class="amt">' + amt + '</span><span class="bal">' + n(bal) + '</span>' + det + '</div>';
   }).join('');
   let bk = '';
-  if (a.backup && a.backup.length) {
-    const by = {}; const order = [];
-    a.backup.forEach(b => { if (!by[b[0]]) { by[b[0]] = []; order.push(b[0]); } by[b[0]].push(b); });
-    bk = '<h3>Backup</h3><div class="bkwrap">' + order.map(k => {
+  const rest = order.filter(k => !used[k]);
+  if (rest.length) {
+    bk = '<h3>Backup</h3><div class="bkwrap">' + rest.map(k => {
       const items = by[k];
       const label = /^\d+$/.test(k) ? 'กลุ่มที่ ' + k : k;
       return '<div class="bk"><div class="bkh">' + esc(label) + '<b>' + n(items.reduce((s, b) => s + b[2], 0)) + '</b></div><ul>' +
