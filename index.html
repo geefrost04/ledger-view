@@ -353,8 +353,10 @@ function render() {
     html += lottoGrand(m.lotto);
     m.lotto.forEach((d, i) => { html += lottoPage(d, 's' + i); chips.push(['s' + i, d.title]); });
   } else {
-    html += '<div class="vhead"><h2>เงินในบัญชี' + (ld ? badge(ld) : '') + '</h2><div class="sub">' + mName(state.m) + '</div></div>';
-    if (ld && ld.accounts.length) ld.accounts.forEach((a, i) => { html += accountPage(a, 's' + i); chips.push(['s' + i, a.name]); });
+    // บัญชีเป็นยอดเดินต่อเนื่อง: ใช้ข้อมูลล่าสุดเสมอ ไม่ว่าจะเลือกเดือนไหน
+    const la = DATA.periods.find(x => x.live && x.kind === 'daily' && x.accounts && x.accounts.length) || ld;
+    html += '<div class="vhead"><h2>เงินในบัญชี' + (la ? badge(la) : '') + '</h2><div class="sub">ยอดล่าสุด</div></div>';
+    if (la && la.accounts.length) la.accounts.forEach((a, i) => { html += accountPage(a, 's' + i); chips.push(['s' + i, a.name]); });
     else html += empty('ยังไม่มีข้อมูลบัญชีของเดือนนี้');
   }
   document.getElementById('top').innerHTML = html;
